@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String            @id @default(cuid())
+  name        String
+  email       String            @unique
+  password    String
+  role        Role              @default(EMPLOYEE)
+  assignments ShiftAssignment[]
+
+  createdAt   DateTime          @default(now())
+}
+
+model Shift {
+  id            String            @id @default(cuid())
+  title         String
+  startTime     DateTime
+  endTime       DateTime
+  maxEmployees  Int               @default(1)
+
+  assignments   ShiftAssignment[]
+
+  createdAt     DateTime          @default(now())
+}
+
+model ShiftAssignment {
+  id        String   @id @default(cuid())
+
+  userId    String
+  shiftId   String
+
+  user      User     @relation(fields: [userId], references: [id])
+  shift     Shift    @relation(fields: [shiftId], references: [id])
+
+  status    AssignmentStatus @default(ASSIGNED)
+
+  @@unique([userId, shiftId])
+}
+
+enum Role {
+  ADMIN
+  EMPLOYEE
+}
+
+enum AssignmentStatus {
+  ASSIGNED
+  ACCEPTED
+  DECLINED
+}
